@@ -1,0 +1,48 @@
+{
+  "name": "DSO Environment",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "remoteUser": "devuser",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "haskell.haskell",
+        "mkhl.direnv"
+      ]
+    }
+  },
+
+  "containerEnv": {
+    "DISPLAY": "${localEnv:DISPLAY}",
+    "XAUTHORITY": "/tmp/.docker.xauth",
+    "LM_LICENSE_FILE": "/opt/tools/Intel/intelFPGA_pro/broekheurne_License.dat:$LM_LICENSE_FILE",
+    "QUARTUS_ROOTDIR": "/opt/tools/Intel/intelFPGA_pro/25.1/quartus",
+    "SALT_LICENSE_SERVER": "/opt/tools/Intel/intelFPGA_pro/broekheurne_License.dat;$SALT_LICENSE_SERVER"
+  },
+
+"remoteEnv": {
+    "PATH": "${containerEnv:PATH}:/opt/tools/Intel/intelFPGA_pro/25.1/quartus/bin:/home/devuser/.nix-profile/bin",
+  },
+
+  "mounts": [
+    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind",
+    "source=/tmp/.docker.xauth,target=/tmp/.docker.xauth,type=bind",
+    "source=/opt/tools/Intel/intelFPGA_pro,target=/opt/tools/Intel/intelFPGA_pro,type=bind,readonly",
+    "source=cabal-cache,target=/home/devuser/.cabal,type=volume",
+    "source=ghc-cache,target=/home/devuser/.ghc,type=volume",
+    "source=nix-store,target=/nix,type=volume"
+  ],
+
+  "runArgs": [
+    "--privileged",
+    "--mac-address=00:E0:4C:42:12:38",
+    "--hostname=broekheurne",
+    "--device=/dev/bus/usb"
+  ],
+
+  "initializeCommand": "touch /tmp/.docker.xauth && xauth nlist $DISPLAY | sed -e 's/^..../ffff/' | xauth -f /tmp/.docker.xauth nmerge -",
+
+  "postCreateCommand": "git config --global --add safe.directory '*'"
+}
